@@ -167,11 +167,38 @@ def reagendar_lista(request):
         return redirect('/admin/')
     if hasattr(request.user, 'medico'):
         return redirect('mis_citas')
+
     q = request.GET.get('q', '').strip()
+    fecha_txt = request.GET.get('fecha', '').strip()
+    especialidad = request.GET.get('especialidad', '').strip()
+
     citas = Cita.objects.filter(atendida=False).select_related('medico').order_by('fecha', 'hora')
+
     if q:
-        citas = citas.filter(paciente__icontains=q)
-    return render(request, 'citas/reagendar_lista.html', {'citas': citas, 'q': q})
+        if NOMBRE_VALIDO.fullmatch(q):
+            citas = citas.filter(paciente__icontains=q)
+        else:
+            messages.error(request, 'El nombre solo puede tener letras y espacios.')
+            q = ''
+
+    if fecha_txt:
+        try:
+            citas = citas.filter(fecha=date.fromisoformat(fecha_txt))
+        except ValueError:
+            fecha_txt = ''
+
+    if especialidad:
+        citas = citas.filter(medico__especialidad=especialidad)
+
+    especialidades = Medico.objects.values_list('especialidad', flat=True).distinct().order_by('especialidad')
+
+    return render(request, 'citas/reagendar_lista.html', {
+        'citas': citas,
+        'q': q,
+        'fecha': fecha_txt,
+        'especialidad': especialidad,
+        'especialidades': especialidades,
+    })
 
 
 @login_required

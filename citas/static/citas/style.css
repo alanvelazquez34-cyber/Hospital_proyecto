@@ -323,3 +323,46 @@ header p {
     margin: 4px 0;
     font-size: 13px;
 }
+
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filtros label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.filtros .campo {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #b8c4d6;
+    border-radius: 6px;
+    font-size: 15px;
+    background: #fff;
+}
+
+.filtros-botones {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+}
+
+.filtros-botones .btn-guardar,
+.filtros-botones .btn-cancelar {
+    margin-top: 0;
+    width: auto;
+    flex: 1;
+}
+
+@media (max-width: 700px) {
+    .filtros {
+        grid-template-columns: 1fr;
+    }
+}

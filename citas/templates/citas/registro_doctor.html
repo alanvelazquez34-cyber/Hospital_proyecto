@@ -23,6 +23,9 @@
             {% for campo in form %}
                 <label for="{{ campo.id_for_label }}">{{ campo.label }}:</label>
                 {{ campo }}
+                {% if campo.field.required %}
+                    <small class="campo-obligatorio">* Campo obligatorio</small>
+                {% endif %}
                 {{ campo.errors }}
             {% endfor %}
             <button type="submit" class="btn-guardar">Registrar doctor</button>
