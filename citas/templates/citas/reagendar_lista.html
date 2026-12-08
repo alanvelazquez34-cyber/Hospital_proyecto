@@ -8,6 +8,7 @@
     <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
     <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=3">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=8">
 </head>
 <body>
     <div class="container container-ancho">
@@ -92,6 +93,8 @@
             dateFormat: "Y-m-d",
             altInput: true,
             altFormat: "d/m/Y",
+            minDate: "today",
+            maxDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
             disableMobile: true,
             defaultDate: "{{ fecha }}" || null
         });

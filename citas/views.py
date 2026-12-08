@@ -10,6 +10,7 @@ from django.utils import timezone
 import re
 from django.db import transaction
 from .forms import RegistroDoctorForm
+from django.db.models import Q
 
 HORA_INICIO = time(7,0)
 HORA_FIN = time(20,0)
@@ -172,7 +173,13 @@ def reagendar_lista(request):
     fecha_txt = request.GET.get('fecha', '').strip()
     especialidad = request.GET.get('especialidad', '').strip()
 
-    citas = Cita.objects.filter(atendida=False).select_related('medico').order_by('fecha', 'hora')
+    ahora = timezone.localtime()
+    citas = (
+        Cita.objects.filter(atendida=False)
+        .filter(Q(fecha__gt=ahora.date()) | Q(fecha=ahora.date(), hora__gt=ahora.time()))
+        .select_related('medico')
+        .order_by('fecha', 'hora')
+    )
 
     if q:
         if NOMBRE_VALIDO.fullmatch(q):
@@ -183,7 +190,12 @@ def reagendar_lista(request):
 
     if fecha_txt:
         try:
-            citas = citas.filter(fecha=date.fromisoformat(fecha_txt))
+            fecha_busqueda = date.fromisoformat(fecha_txt)
+            if fecha_busqueda > un_anio_despues(ahora.date()):
+                messages.error(request, 'Solo se puede buscar dentro del próximo año.')
+                fecha_txt = ''
+            else:
+                citas = citas.filter(fecha=fecha_busqueda)
         except ValueError:
             fecha_txt = ''
 
@@ -214,6 +226,11 @@ def reagendar_cita(request, cita_id):
 
     if not cita:
         messages.error(request, 'No se encontró la cita.')
+        return redirect(destino)
+
+    ahora = timezone.localtime()
+    if cita.fecha < ahora.date() or (cita.fecha == ahora.date() and cita.hora <= ahora.time()):
+        messages.error(request, 'No se puede reagendar una cita pasada, genere una nueva cita.')
         return redirect(destino)
 
     if request.method == 'POST':
