@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Hospitalaria - Módulo de Citas</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=3">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Registro de Citas Médicas</h2>
+            <p>Hospital General - Módulo de Recepción</p>
+        </header>
+        <form method="POST" id="citaForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="nombre">Nombre(s):</label>
+                <input type="text" id="nombre" name="nombre" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" required>
+                <small class="campo-obligatorio">* Campo obligatorio</small>
+                <label for="apellido_paterno">Apellido paterno:</label>
+                <input type="text" id="apellido_paterno" name="apellido_paterno" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" required>
+                <small class="campo-obligatorio">* Campo obligatorio</small>
+                <label for="apellido_materno">Apellido materno:</label>
+                <input type="text" id="apellido_materno" name="apellido_materno" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" required>
+                <small class="campo-obligatorio">* Campo obligatorio</small>
+            </div>
+            <div class="form-group">
+                <label for="medico">Médico Asignado:</label>
+                <select id="medico" name="medico" required>
+                    <option value="">Seleccione un médico</option>
+                    {% for m in medicos %}
+                    <option value="{{ m.id }}">{{ m.nombre }} ({{ m.especialidad }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha de la Cita:</label>
+                <input type="text" id="fecha" name="fecha" placeholder="dd/mm/aaaa" required>
+            </div>
+            <div class="form-group">
+                <label for="hora">Hora:</label>
+                <select id="hora" name="hora" required>
+                    <option value="">Seleccione una hora</option>
+                    {% for h in horarios %}
+                    <option value="{{ h }}">{{ h }} hrs</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">Agendar Cita</button>
+        </form>
+        {% for mensaje in messages %}
+        <div class="alerta {% if mensaje.tags == 'success' %}exito{% else %}error{% endif %}">{{ mensaje }}</div>
+        {% endfor %}
+        <form method="POST" action="{% url 'logout' %}" style="margin-top:15px;">
+            {% csrf_token %}
+            <a href="{% url 'reagendar_lista' %}" class="btn-menu">Reagendar cita</a>
+            
+            <button type="submit" class="btn-salir">Cerrar sesión</button>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+    <script>
+        flatpickr("#fecha", {
+        locale: "es",
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "d/m/Y",
+        minDate: "today",
+        maxDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
+        disableMobile: true
+        });
+        </script>
+</body>
+</html>

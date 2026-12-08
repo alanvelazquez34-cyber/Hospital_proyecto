@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis citas - Hospital General</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=3">
+</head>
+<body>
+    <div class="container container-ancho">
+        <h1>Mis citas agendadas</h1>
+        <p>{{ medico.nombre }} - {{ medico.especialidad }}</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alerta {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if citas %}
+        <table class="tabla-citas">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in citas %}
+                <tr>
+                    <td>{{ c.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ c.hora|time:"H:i" }}</td>
+                    <td>{{ c.paciente }}</td>
+                    <td>
+                        {% if c.atendida %}
+                            <span class="estado-atendida">✔ Atendida</span>
+                        {% elif c.no_asistio %}
+                            <span class="estado-no-asistio">✖ No asistió</span>
+                        {% else %}
+                            <form method="post" action="{% url 'marcar_atendida' c.id %}" class="form-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-atender">Atendida</button>
+                            </form>
+                            <form method="post" action="{% url 'marcar_no_asistio' c.id %}" class="form-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-noasistio">No asistió</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'eliminar_cita' c.id %}" class="form-inline" onsubmit="return confirm('¿Seguro que quieres eliminar esta cita?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-eliminar">Eliminar</button>
+                        </form>
+                        {% if not c.atendida %}
+                        <div>
+                            <a href="{% url 'reagendar_cita' c.id %}" class="btn-reagendar">Reagendar</a>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alerta exito">No tienes citas agendadas.</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'logout' %}" style="margin-top: 20px;">
+            {% csrf_token %}
+            <button type="submit" class="btn-salir">Cerrar sesión</button>
+        </form>
+    </div>
+</body>
+</html>

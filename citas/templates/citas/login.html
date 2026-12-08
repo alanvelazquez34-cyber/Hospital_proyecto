@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - Hospital General</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=3">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Iniciar sesión</h2>
+            <p>Hospital General - Módulo de Recepción</p>
+        </header>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="form-group">
+                <label for="id_username">Usuario:</label>
+                <input type="text" id="id_username" name="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="id_password">Contraseña:</label>
+                <input type="password" id="id_password" name="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Entrar</button>
+        </form>
+        {% if form.errors %}
+        <div class="alerta error">Usuario o contraseña incorrectos.</div>
+        {% endif %}
+        {% for mensaje in messages %}
+        <div class="alerta exito">{{ mensaje }}</div>
+        {% endfor %}
+        <p style="text-align:center; margin-top:15px;">
+            ¿No tienes cuenta? <a href="{% url 'registro' %}">Registrar usuario</a>
+        </p>
+    </div>
+</body>
+</html>

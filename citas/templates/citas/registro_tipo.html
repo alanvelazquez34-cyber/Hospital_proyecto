@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar usuario - Hospital General</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=5">
+</head>
+<body>
+    <div class="container">
+        <h1>Registrar usuario</h1>
+        <p>¿Qué tipo de cuenta quieres crear?</p>
+
+        <a href="{% url 'registro_usuario' %}" class="btn-menu">Usuario (recepción)</a>
+        <a href="{% url 'registro_doctor' %}" class="btn-menu">Doctor</a>
+        <a href="{% url 'login' %}" class="btn-cancelar">Volver al inicio de sesión</a>
+    </div>
+</body>
+</html>

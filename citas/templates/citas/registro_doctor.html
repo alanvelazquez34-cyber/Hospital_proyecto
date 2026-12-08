@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar doctor - Hospital General</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=5">
+</head>
+<body>
+    <div class="container">
+        <h1>Registrar doctor</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alerta {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" class="reagendar-form">
+            {% csrf_token %}
+            {% for campo in form %}
+                <label for="{{ campo.id_for_label }}">{{ campo.label }}:</label>
+                {{ campo }}
+                {{ campo.errors }}
+            {% endfor %}
+            <button type="submit" class="btn-guardar">Registrar doctor</button>
+        </form>
+
+        <a href="{% url 'registro' %}" class="btn-cancelar">Volver</a>
+    </div>
+</body>
+</html>

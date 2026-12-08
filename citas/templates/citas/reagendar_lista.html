@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reagendar citas - Hospital General</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'citas/img/logo.jpg' %}?v=2">
+    <link rel="stylesheet" href="{% static 'citas/style.css' %}?v=3">
+</head>
+<body>
+    <div class="container container-ancho">
+        <h1>Reagendar citas</h1>
+        <p>Elige la cita que quieres cambiar.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alerta {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre del paciente">
+            <button type="submit">Buscar</button>
+        </form>
+
+        {% if citas %}
+        <table class="tabla-citas">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in citas %}
+                <tr>
+                    <td>{{ c.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ c.hora|time:"H:i" }}</td>
+                    <td>{{ c.paciente }}</td>
+                    <td>{{ c.medico.nombre }}</td>
+                    <td><a href="{% url 'reagendar_cita' c.id %}" class="btn-reagendar">Reagendar</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alerta exito">No hay citas para reagendar.</div>
+        {% endif %}
+
+        <a href="{% url 'agendar_cita' %}" class="btn-menu">Volver a agendar cita</a>
+
+        <form method="POST" action="{% url 'logout' %}" style="margin-top: 10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn-salir">Cerrar sesión</button>
+        </form>
+    </div>
+</body>
+</html>
