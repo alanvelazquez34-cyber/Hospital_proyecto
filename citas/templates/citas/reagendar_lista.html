@@ -42,7 +42,13 @@
                     <td>{{ c.hora|time:"H:i" }}</td>
                     <td>{{ c.paciente }}</td>
                     <td>{{ c.medico.nombre }}</td>
-                    <td><a href="{% url 'reagendar_cita' c.id %}" class="btn-reagendar">Reagendar</a></td>
+                    <td>
+                        <a href="{% url 'reagendar_cita' c.id %}" class="btn-reagendar">Reagendar</a>
+                        <form method="post" action="{% url 'eliminar_cita' c.id %}" class="form-inline" onsubmit="return confirm('¿Seguro que quieres eliminar esta cita?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-eliminar">Eliminar</button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

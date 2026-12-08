@@ -144,14 +144,22 @@ def marcar_no_asistio(request, cita_id):
 
 @login_required
 def eliminar_cita(request, cita_id):
-    if request.method == 'POST' and hasattr(request.user, 'medico'):
-        cita = Cita.objects.filter(id=cita_id, medico=request.user.medico).first()
+    if request.user.is_superuser:
+        return redirect('/admin/')
+    es_medico = hasattr(request.user, 'medico')
+    destino = 'mis_citas' if es_medico else 'reagendar_lista'
+
+    if request.method == 'POST':
+        if es_medico:
+            cita = Cita.objects.filter(id=cita_id, medico=request.user.medico).first()
+        else:
+            cita = Cita.objects.filter(id=cita_id).first()
         if cita:
             cita.delete()
             messages.success(request, 'Cita eliminada correctamente.')
         else:
             messages.error(request, 'No se encontró la cita.')
-    return redirect('mis_citas')
+    return redirect(destino)
 
 @login_required
 def reagendar_lista(request):
