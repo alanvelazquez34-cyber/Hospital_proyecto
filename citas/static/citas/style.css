@@ -366,3 +366,13 @@ header p {
         grid-template-columns: 1fr;
     }
 }
+
+.usuario-sesion {
+    display: inline-block;
+    background: #eef3fb;
+    color: #1d4ed8;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+}

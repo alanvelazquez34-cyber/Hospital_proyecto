@@ -14,6 +14,7 @@
     <div class="container container-ancho">
         <h1>Reagendar citas</h1>
         <p>Elige la cita que quieres cambiar.</p>
+        <p class="usuario-sesion">👤 {{ user.get_full_name|default:user.username }} - Recepción</p>
 
         {% if messages %}
             {% for message in messages %}
